@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta Salud - Plataforma Médica Integral</title>
+  <style>
+    /* ==========================================================================
+       SISTEMA DE DISEÑO HCI - REGLA 60 - 30 - 10 Y ACCESIBILIDAD
+       ========================================================================== */
+    :root {
+      --color-60: #F5E0B7; /* Base cálida dominante (60%) */
+      --color-30: #F9B5AC; /* Contenedores, tarjetas y estructura secundaria (30%) */
+      --color-10: #F0EFF4; /* Superficies limpias de alto contraste y acentos (10%) */
+      
+      --text-primary: #1F2421;   /* Contraste AAA sobre los 3 colores */
+      --text-secondary: #495057;
+      --border-strong: #2B2D42;
+      --accent-action: #2B2D42;
+      --success: #2A7B56;
+      --warning: #B5651D;
+      --danger: #B8333A;
+
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-soft: 0 4px 12px rgba(31, 36, 33, 0.08);
+      --font-base: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    }
+
+    /* Modo de Accesibilidad Aumentada (Segmento 3) */
+    body.high-readability {
+      font-size: 115%;
+      letter-spacing: 0.02em;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-base);
+      background-color: var(--color-60);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       HEADER PERSISTENTE (ARQUITECTURA DE NAVEGACIÓN UNIFICADA)
+       ========================================================================== */
+    header {
+      background-color: var(--color-30);
+      border-bottom: 2px solid var(--border-strong);
+      padding: 0.9rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: var(--text-primary);
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background-color: var(--color-10);
+      border: 2px solid var(--border-strong);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.4rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .nav-btn {
+      background-color: var(--color-10);
+      color: var(--text-primary);
+      border: 2px solid var(--border-strong);
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .nav-btn:hover, .nav-btn:focus-visible {
+      transform: translateY(-2px);
+      outline: 3px solid var(--border-strong);
+    }
+
+    .nav-btn.active {
+      background-color: var(--border-strong);
+      color: var(--color-10);
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background-color: var(--color-10);
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    /* ==========================================================================
+       CONTENEDOR PRINCIPAL Y VISTAS DE SEGMENTOS
+       ========================================================================== */
+    main {
+      flex: 1;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      border-bottom: 2px solid rgba(43, 45, 66, 0.2);
+      padding-bottom: 0.75rem;
+    }
+
+    .section-header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+    }
+
+    .segment-badge {
+      background-color: var(--color-10);
+      border: 1.5px solid var(--border-strong);
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       PANTALLA 1: SELECCIÓN DE SERVICIOS Y COMPARACIÓN (SEGMENTO 1)
+       ========================================================================== */
+    .grid-p1 {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .card-30 {
+      background-color: var(--color-30);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      background-color: var(--color-10);
+      padding: 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .filter-group select {
+      width: 100%;
+      padding: 0.45rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background-color: #fff;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      background-color: var(--color-10);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1.5px solid rgba(43, 45, 66, 0.25);
+    }
+
+    th {
+      background-color: var(--color-30);
+      font-weight: 800;
+      border-bottom: 2px solid var(--border-strong);
+    }
+
+    tr.service-row {
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    tr.service-row:hover {
+      background-color: rgba(249, 181, 172, 0.35);
+    }
+
+    tr.service-row.selected-row {
+      background-color: var(--color-30);
+      font-weight: 700;
+    }
+
+    /* Panel derecho: Servicio Actual (Boceto 1) */
+    .current-service-box {
+      background-color: var(--color-10);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 1.1rem;
+      margin-top: 0.75rem;
+    }
+
+    .detail-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      border-bottom: 1px dashed rgba(43, 45, 66, 0.3);
+      font-size: 0.95rem;
+    }
+
+    .price-display {
+      font-size: 2rem;
+      font-weight: 900;
+      text-align: right;
+      margin: 1rem 0;
+      color: var(--text-primary);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background-color: var(--border-strong);
+      color: var(--color-10);
+      border: none;
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background-color: var(--color-10);
+      color: var(--text-primary);
+      border: 2px solid var(--border-strong);
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+
+    .auto-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+      padding: 0.65rem;
+      background-color: rgba(245, 224, 183, 0.6);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* Sección de Comparación de Alternativas (Segmento 1) */
+    .comparison-panel {
+      margin-top: 1.5rem;
+      display: none;
+    }
+
+    .comparison-panel.visible {
+      display: block;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .comp-card {
+      background-color: var(--color-10);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+    }
+
+    /* ==========================================================================
+       PANTALLA 2: NOTIFICACIONES Y VIDEO TUTORIAL (SEGMENTO 2)
+       ========================================================================== */
+    .grid-p2 {
+      display: grid;
+      grid-template-columns: 2fr 1.1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .notif-list {
+      background-color: var(--color-10);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .notif-item {
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      border-bottom: 1.5px solid var(--border-strong);
+    }
+
+    .notif-item:last-child {
+      border-bottom: none;
+    }
+
+    .notif-date {
+      font-weight: 800;
+      background-color: var(--color-30);
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      text-align: center;
+      border: 1.5px solid var(--border-strong);
+      font-size: 0.9rem;
+    }
+
+    .notif-msg {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .video-box {
+      background-color: var(--color-10);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 1.25rem;
+      text-align: center;
+    }
+
+    .video-placeholder {
+      background-color: var(--border-strong);
+      color: var(--color-10);
+      border-radius: var(--radius-sm);
+      height: 190px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0.85rem 0;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .play-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background-color: var(--color-30);
+      color: var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      border: 2px solid var(--color-10);
+    }
+
+    .step-guide {
+      text-align: left;
+      margin-top: 1rem;
+      font-size: 0.92rem;
+    }
+
+    .step-guide li {
+      margin-bottom: 0.5rem;
+      margin-left: 1.2rem;
+    }
+
+    /* ==========================================================================
+       PANTALLA 3: CALENDARIO Y LEYENDA ACCESIBLE (SEGMENTO 3)
+       ========================================================================== */
+    .grid-p3 {
+      display: grid;
+      grid-template-columns: 2fr 1.1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .calendar-container {
+      background-color: var(--color-10);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 1.25rem;
+    }
+
+    .cal-header-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.5rem;
+      text-align: center;
+    }
+
+    .cal-day-name {
+      font-weight: 900;
+      padding: 0.5rem;
+      background-color: var(--color-30);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 6px;
+    }
+
+    .cal-cell {
+      min-height: 76px;
+      border: 1.5px solid rgba(43, 45, 66, 0.35);
+      border-radius: 8px;
+      padding: 0.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #fff;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .cal-cell:hover {
+      border-color: var(--border-strong);
+      transform: scale(1.03);
+    }
+
+    .cal-cell.empty {
+      background-color: transparent;
+      border: none;
+      cursor: default;
+    }
+
+    .cal-num {
+      font-weight: 700;
+      font-size: 0.9rem;
+      align-self: flex-start;
+    }
+
+    /* Símbolos fieles al boceto 3 (Punto, Cuadrado, X) */
+    .symbol-dot {
+      width: 16px;
+      height: 16px;
+      background-color: var(--success);
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      display: inline-block;
+    }
+
+    .symbol-square {
+      width: 18px;
+      height: 18px;
+      background-color: var(--color-30);
+      border: 2.5px solid var(--border-strong);
+      display: inline-block;
+    }
+
+    .symbol-cross {
+      font-weight: 900;
+      font-size: 1.25rem;
+      line-height: 1;
+      color: var(--danger);
+    }
+
+    /* Leyenda y Glosario (Boceto 3) */
+    .legend-box {
+      background-color: var(--color-10);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 1.25rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.75rem 0;
+      border-bottom: 1.5px solid rgba(43, 45, 66, 0.2);
+    }
+
+    .glossary-box {
+      margin-top: 1rem;
+      background-color: var(--color-60);
+      padding: 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      font-size: 0.9rem;
+    }
+
+    /* ==========================================================================
+       MODAL DE PREVENCIÓN DE ERRORES Y FEEDBACK
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 36, 33, 0.55);
+      display: none;
+      place-items: center;
+      padding: 1rem;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-card {
+      background-color: var(--color-10);
+      border: 3px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      max-width: 480px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE DESIGN (ADAPTACIÓN A DISTINTAS PROPORCIONES DE PANTALLA)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .grid-p1, .grid-p2, .grid-p3 {
+        grid-template-columns: 1fr;
+      }
+      header {
+        padding: 0.85rem 1rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 1rem;
+      }
+      .notif-item {
+        grid-template-columns: 1fr;
+        gap: 0.4rem;
+      }
+      .cal-cell {
+        min-height: 58px;
+        padding: 0.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVEGACIÓN SUPERIOR PERSISTENTE -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">+</div>
+      <span>Consulta Salud</span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Navegación principal por secciones">
+      <button class="nav-btn active" data-target="screen-1" onclick="switchScreen('screen-1', this)">
+        1. Inicio y Servicios
+      </button>
+      <button class="nav-btn" data-target="screen-2" onclick="switchScreen('screen-2', this)">
+        2. Notificaciones y Ayuda <span id="notif-badge" style="background:var(--color-30); padding:0 6px; border-radius:10px; border:1px solid #000;">3</span>
+      </button>
+      <button class="nav-btn" data-target="screen-3" onclick="switchScreen('screen-3', this)">
+        3. Calendario y Leyenda
+      </button>
+    </nav>
+
+    <div class="user-area">
+      <span>Hola, Usuario</span>
+      <button onclick="toggleReadability()" title="Aumentar tamaño de texto para mejor lectura" style="background:var(--color-30); border:1.5px solid #000; border-radius:6px; padding:2px 8px; cursor:pointer; font-weight:700;">
+        A+ Lectura
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ========================================================================
+         PANTALLA 1: TRABAJADORES CON POCA DISPONIBILIDAD (GESTIÓN RÁPIDA)
+         ======================================================================== -->
+    <section id="screen-1" class="view-section active" aria-labelledby="title-p1">
+      <div class="section-header">
+        <div>
+          <h1 id="title-p1">Selección de Servicios</h1>
+          <p>Elija una sede y especialidad para agendar o comparar alternativas en segundos.</p>
+        </div>
+        <span class="segment-badge">Vista Rápida: Gestión y Comparación</span>
+      </div>
+
+      <div class="grid-p1">
+        <!-- Columna Izquierda: Filtros + Tabla de Sedes y Servicios -->
+        <div class="card-30">
+          <div class="filter-bar" role="region" aria-label="Filtros rápidos de disponibilidad">
+            <div class="filter-group">
+              <label for="filter-sede">Filtrar por Sede</label>
+              <select id="filter-sede" onchange="renderServicesTable()">
+                <option value="Todas">Todas las sedes</option>
+                <option value="San Miguel">San Miguel</option>
+                <option value="Los Olivos">Los Olivos</option>
+                <option value="Comas">Comas</option>
+                <option value="San Isidro">San Isidro</option>
+                <option value="Callao">Callao</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="filter-esp">Filtrar por Especialidad</label>
+              <select id="filter-esp" onchange="renderServicesTable()">
+                <option value="Todas">Todas las especialidades</option>
+                <option value="Pediatría">Pediatría</option>
+                <option value="Odontología">Odontología</option>
+                <option value="Psiquiatría">Psiquiatría</option>
+                <option value="Medicina General">Medicina General</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sede</th>
+                  <th>Especialidad</th>
+                  <th>Fecha</th>
+                  <th>Servicio</th>
+                  <th>Doctor</th>
+                  <th>Costo</th>
+                </tr>
+              </thead>
+              <tbody id="services-tbody">
+                <!-- Renderizado dinámico por JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <button class="btn-secondary" onclick="toggleComparison()">
+            ⚖️ Comparar alternativas disponibles para esta especialidad
+          </button>
+
+          <!-- Panel de Comparación de Alternativas (Segmento 1) -->
+          <div id="comparison-panel" class="comparison-panel">
+            <h3 style="margin-bottom:0.5rem;">Comparación Rápida de Alternativas</h3>
+            <div id="comparison-grid" class="comparison-grid"></div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Servicio Actual (Fiel al Boceto 1) -->
+        <aside class="card-30" aria-label="Resumen del servicio seleccionado">
+          <h2>Servicio Actual</h2>
+          <p style="font-size:0.85rem; color:var(--text-secondary);">Verifique los datos antes de confirmar su cita.</p>
+
+          <div class="current-service-box">
+            <div class="detail-item"><strong>Sede:</strong> <span id="sel-sede">Los Olivos</span></div>
+            <div class="detail-item"><strong>Especialidad:</strong> <span id="sel-esp">Odontología</span></div>
+            <div class="detail-item"><strong>Fecha:</strong> <span id="sel-fecha">12/12/26</span></div>
+            <div class="detail-item"><strong>Servicio:</strong> <span id="sel-tipo">Consulta</span></div>
+            <div class="detail-item"><strong>Doctor:</strong> <span id="sel-doc">Dr. Pepe</span></div>
+
+            <div class="price-display" id="sel-precio">S/ 100.00</div>
+
+            <label class="auto-toggle">
+              <input type="checkbox" id="auto-renew" checked />
+              <span>Autorizar renovación automática mensual (sin trámites extra)</span>
+            </label>
+
+            <button class="btn-primary" onclick="openConfirmModal()">
+              ✓ Confirmar y Agendar Servicio
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         PANTALLA 2: USUARIOS CON POCA EXPERIENCIA TECNOLÓGICA (GUÍA Y REGISTRO)
+         ======================================================================== -->
+    <section id="screen-2" class="view-section" aria-labelledby="title-p2">
+      <div class="section-header">
+        <div>
+          <h1 id="title-p2">Notificaciones y Mensajería</h1>
+          <p>Aquí se guardan automáticamente todos los cambios y citas que usted realiza.</p>
+        </div>
+        <span class="segment-badge">Vista Guiada: Historial y Tutorial</span>
+      </div>
+
+      <div class="grid-p2">
+        <!-- Columna Izquierda: Tabla de Notificaciones Guardadas (Fiel al Boceto 2) -->
+        <div class="card-30">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+            <h2>Historial de Acciones Realizadas</h2>
+            <span style="font-size:0.85rem; font-weight:700;">Guardado automático activo</span>
+          </div>
+
+          <div class="notif-list" id="notif-list">
+            <!-- Renderizado dinámico por JS -->
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Video Tutorial Paso a Paso (Fiel al Boceto 2) -->
+        <aside class="card-30">
+          <h2>Video Tutorial</h2>
+          <p style="font-size:0.9rem;">Aprenda en 1 minuto cómo reservar o cambiar su cita médica.</p>
+
+          <div class="video-box">
+            <div class="video-placeholder" id="video-player" onclick="playTutorial()">
+              <div class="play-circle" id="play-icon">▶</div>
+              <strong id="video-caption">Presione aquí para ver el Video Tutorial</strong>
+            </div>
+
+            <ol class="step-guide">
+              <li><strong>Paso 1:</strong> Entre a <em>"1. Inicio y Servicios"</em> arriba.</li>
+              <li><strong>Paso 2:</strong> Toque la fila con el doctor y fecha que prefiera.</li>
+              <li><strong>Paso 3:</strong> Presione el botón oscuro <em>"Confirmar"</em>.</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         PANTALLA 3: USUARIOS CON POCA ACCESIBILIDAD (CALENDARIO Y LEYENDA)
+         ======================================================================== -->
+    <section id="screen-3" class="view-section" aria-labelledby="title-p3">
+      <div class="section-header">
+        <div>
+          <h1 id="title-p3">Calendario de Servicios</h1>
+          <p>Visualice sus citas registradas de forma clara y sin elementos distractores.</p>
+        </div>
+        <span class="segment-badge">Vista Accesible: Lectura Clara y Alarmas</span>
+      </div>
+
+      <div class="grid-p3">
+        <!-- Columna Izquierda: Calendario L M M J V S D (Fiel al Boceto 3) -->
+        <div class="card-30">
+          <div class="calendar-container">
+            <div class="cal-header-controls">
+              <h2>Diciembre 2026</h2>
+              <button class="nav-btn" onclick="triggerAlarmTest()">🔔 Probar Alarma Recordatorio</button>
+            </div>
+
+            <div class="cal-grid" id="calendar-grid" role="grid" aria-label="Calendario mensual de citas">
+              <!-- Días de la semana L M M J V S D -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Leyenda y Glosario de Lenguaje Sencillo (Fiel al Boceto 3) -->
+        <aside class="card-30">
+          <h2>Leyenda</h2>
+          <p style="font-size:0.9rem; margin-bottom:0.75rem;">Significado de los símbolos y colores del calendario:</p>
+
+          <div class="legend-box">
+            <div class="legend-item">
+              <span class="symbol-dot" aria-hidden="true"></span>
+              <div>
+                <strong>Punto Verde: Servicio Confirmado</strong>
+                <div style="font-size:0.85rem;">Su cita está reservada y tiene alarma activa.</div>
+              </div>
+            </div>
+
+            <div class="legend-item">
+              <span class="symbol-square" aria-hidden="true"></span>
+              <div>
+                <strong>Cuadrado Rosado: Servicio en Espera</strong>
+                <div style="font-size:0.85rem;">Cita pendiente de confirmación o reprogramación.</div>
+              </div>
+            </div>
+
+            <div class="legend-item" style="border-bottom:none;">
+              <span class="symbol-cross" aria-hidden="true">✕</span>
+              <div>
+                <strong>Aspa Roja (X): Fecha No Disponible</strong>
+                <div style="font-size:0.85rem;">Día sin atención médica o servicio cancelado.</div>
+              </div>
+            </div>
+
+            <div class="glossary-box">
+              <strong>Guía de palabras usadas en esta página:</strong>
+              <ul style="margin-left:1.1rem; margin-top:0.35rem;">
+                <li><strong>Chequeo:</strong> Revisión médica general preventiva.</li>
+                <li><strong>Autorizado:</strong> Servicio aprobado automáticamente sin hacer filas.</li>
+                <li><strong>Sede:</strong> Local o clínica donde será atendido.</li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE PREVENCIÓN DE ERRORES (PRINCIPIO DE USABILIDAD HCI) -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h2 id="modal-title">¿Confirmar este servicio médico?</h2>
+      <p style="margin-top:0.5rem;">Revise que la sede y fecha sean correctas para evitar errores:</p>
+      <div id="modal-summary" style="background:var(--color-60); padding:0.85rem; border-radius:8px; margin-top:0.75rem; border:1.5px solid #000; font-weight:600;"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Cancelar y volver</button>
+        <button class="btn-primary" onclick="confirmBooking()">Sí, agendar ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       ESTADO CENTRALIZADO DE LA APLICACIÓN (UNE LAS 3 PANTALLAS)
+       ========================================================================== */
+    const servicesData = [
+      { id: 1, sede: "San Miguel", especialidad: "Pediatría", fecha: "18/12/26", day: 18, servicio: "Consulta", doctor: "Dra. Elena", precio: 90.00, duracion: "30 min", espera: "Sin espera" },
+      { id: 2, sede: "Los Olivos", especialidad: "Odontología", fecha: "12/12/26", day: 12, servicio: "Consulta", doctor: "Dr. Pepe", precio: 100.00, duracion: "40 min", espera: "5 min" },
+      { id: 3, sede: "Comas", especialidad: "Odontología", fecha: "30/12/26", day: 30, servicio: "Limpieza", doctor: "Dr. Luis", precio: 85.00, duracion: "30 min", espera: "Sin espera" },
+      { id: 4, sede: "San Isidro", especialidad: "Psiquiatría", fecha: "24/12/26", day: 24, servicio: "Chequeo", doctor: "Dra. Luz", precio: 140.00, duracion: "45 min", espera: "10 min" },
+      { id: 5, sede: "Callao", especialidad: "Medicina General", fecha: "28/12/26", day: 28, servicio: "Chequeo", doctor: "Dr. Marcos", precio: 70.00, duracion: "25 min", espera: "Sin espera" }
+    ];
+
+    let selectedService = servicesData[1]; // Los Olivos - Odontología - 12/12/26 por defecto (Boceto 1)
+
+    // Historial inicial fiel al Boceto 2
+    let notifications = [
+      { date: "01/12/26", text: "Se dejó en espera el servicio de Chequeo Preventivo.", status: "espera" },
+      { date: "03/12/26", text: "Se modificó el servicio Consulta 01/12 con éxito.", status: "info" },
+      { date: "12/12/26", text: "Se creó el servicio con éxito: Odontología en Los Olivos (Dr. Pepe).", status: "exito" }
+    ];
+
+    // Eventos del Calendario de Diciembre 2026 fieles al Boceto 3
+    // type: 'dot' (confirmado), 'square' (en espera), 'cross' (no disponible)
+    let calendarEvents = {
+      1:  { type: 'dot', label: 'Consulta inicial completada' },
+      10: { type: 'square', label: 'Servicio dejado en espera' },
+      12: { type: 'dot', label: 'Odontología - Dr. Pepe (Los Olivos)' },
+      18: { type: 'cross', label: 'Día sin atención médica' },
+      24: { type: 'dot', label: 'Psiquiatría - Dra. Luz (San Isidro)' }
+    };
+
+    /* ==========================================================================
+       NAVEGACIÓN ENTRE LAS 3 PANTALLAS
+       ========================================================================== */
+    function switchScreen(screenId, btnElement) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      btnElement.classList.add('active');
+    }
+
+    function toggleReadability() {
+      document.body.classList.toggle('high-readability');
+    }
+
+    /* ==========================================================================
+       LÓGICA PANTALLA 1: SELECCIÓN Y COMPARACIÓN DE SERVICIOS
+       ========================================================================== */
+    function renderServicesTable() {
+      const sedeFilter = document.getElementById('filter-sede').value;
+      const espFilter = document.getElementById('filter-esp').value;
+      const tbody = document.getElementById('services-tbody');
+      tbody.innerHTML = '';
+
+      const filtered = servicesData.filter(item => {
+        const matchSede = sedeFilter === 'Todas' || item.sede === sedeFilter;
+        const matchEsp = espFilter === 'Todas' || item.especialidad === espFilter;
+        return matchSede && matchEsp;
+      });
+
+      filtered.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = 'service-row' + (item.id === selectedService.id ? ' selected-row' : '');
+        tr.onclick = () => selectService(item);
+        tr.innerHTML = `
+          <td>${item.sede}</td>
+          <td>${item.especialidad}</td>
+          <td>${item.fecha}</td>
+          <td>${item.servicio}</td>
+          <td>${item.doctor}</td>
+          <td><strong>S/ ${item.precio.toFixed(2)}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (document.getElementById('comparison-panel').classList.contains('visible')) {
+        renderComparison();
+      }
+    }
+
+    function selectService(item) {
+      selectedService = item;
+      document.getElementById('sel-sede').textContent = item.sede;
+      document.getElementById('sel-esp').textContent = item.especialidad;
+      document.getElementById('sel-fecha').textContent = item.fecha;
+      document.getElementById('sel-tipo').textContent = item.servicio;
+      document.getElementById('sel-doc').textContent = item.doctor;
+      document.getElementById('sel-precio').textContent = `S/ ${item.precio.toFixed(2)}`;
+      renderServicesTable();
+    }
+
+    function toggleComparison() {
+      const panel = document.getElementById('comparison-panel');
+      panel.classList.toggle('visible');
+      if (panel.classList.contains('visible')) {
+        renderComparison();
+      }
+    }
+
+    function renderComparison() {
+      const grid = document.getElementById('comparison-grid');
+      grid.innerHTML = '';
+      // Muestra alternativas similares o las más próximas en fecha
+      const alternatives = servicesData.slice(0, 3);
+      alternatives.forEach(alt => {
+        const card = document.createElement('div');
+        card.className = 'comp-card';
+        card.innerHTML = `
+          <strong>${alt.especialidad} - ${alt.sede}</strong>
+          <p style="font-size:0.85rem; margin:0.35rem 0;">Doctor: ${alt.doctor}</p>
+          <p style="font-size:0.85rem;">Fecha: <strong>${alt.fecha}</strong> | Tiempo: ${alt.duracion}</p>
+          <p style="font-size:0.85rem;">Espera estimada: ${alt.espera}</p>
+          <p style="font-size:1.1rem; font-weight:800; margin-top:0.4rem;">S/ ${alt.precio.toFixed(2)}</p>
+          <button class="btn-secondary" style="margin-top:0.5rem;" onclick='selectService(${JSON.stringify(alt)})'>Elegir esta opción</button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    /* ==========================================================================
+       PREVENCIÓN DE ERRORES Y SINCRONIZACIÓN ENTRE LAS 3 PANTALLAS
+       ========================================================================== */
+    function openConfirmModal() {
+      const autoText = document.getElementById('auto-renew').checked
+        ? "Con renovación automática autorizada."
+        : "Cita única (sin renovación automática).";
+
+      document.getElementById('modal-summary').innerHTML = `
+        • Sede: ${selectedService.sede}<br>
+        • Especialidad: ${selectedService.especialidad} (${selectedService.servicio})<br>
+        • Doctor: ${selectedService.doctor}<br>
+        • Fecha: ${selectedService.fecha} — Total: S/ ${selectedService.precio.toFixed(2)}<br>
+        • Estado: ${autoText}
+      `;
+      document.getElementById('confirm-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('confirm-modal').classList.remove('open');
+    }
+
+    function confirmBooking() {
+      closeModal();
+
+      // 1. Guarda mensaje automático en Pantalla 2 (Segmento 2)
+      const autoLabel = document.getElementById('auto-renew').checked ? " [Servicio Autorizado]" : "";
+      notifications.unshift({
+        date: selectedService.fecha,
+        text: `Se creó el servicio con éxito: ${selectedService.especialidad} en ${selectedService.sede} (${selectedService.doctor})${autoLabel}.`,
+        status: "exito"
+      });
+      renderNotifications();
+
+      // 2. Marca punto verde + recordatorio en Pantalla 3 (Segmento 3)
+      calendarEvents[selectedService.day] = {
+        type: 'dot',
+        label: `${selectedService.especialidad} - ${selectedService.doctor} (${selectedService.sede})`
+      };
+      renderCalendar();
+
+      // 3. Feedback inmediato y paso fluido a Notificaciones
+      alert(`✓ ¡Servicio agendado con éxito!\n\nSe ha guardado el comprobante en "Notificaciones" y se activó su recordatorio en el "Calendario" para el día ${selectedService.fecha}.`);
+    }
+
+    /* ==========================================================================
+       LÓGICA PANTALLA 2: NOTIFICACIONES Y VIDEO TUTORIAL
+       ========================================================================== */
+    function renderNotifications() {
+      const container = document.getElementById('notif-list');
+      container.innerHTML = '';
+      document.getElementById('notif-badge').textContent = notifications.length;
+
+      notifications.forEach(n => {
+        const div = document.createElement('div');
+        div.className = 'notif-item';
+        div.innerHTML = `
+          <span class="notif-date">${n.date}</span>
+          <span class="notif-msg">${n.text}</span>
+          <span style="font-size:0.8rem; font-weight:700; color:var(--success);">✓ Guardado</span>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    let isPlaying = false;
+    function playTutorial() {
+      isPlaying = !isPlaying;
+      const icon = document.getElementById('play-icon');
+      const caption = document.getElementById('video-caption');
+      if (isPlaying) {
+        icon.textContent = '❚❚';
+        caption.textContent = 'Reproduciendo guía visual: "Cómo agendar en 3 clics"...';
+      } else {
+        icon.textContent = '▶';
+        caption.textContent = 'Presione aquí para continuar el Video Tutorial';
+      }
+    }
+
+    /* ==========================================================================
+       LÓGICA PANTALLA 3: CALENDARIO ACCESIBLE Y ALARMAS
+       ========================================================================== */
+    function renderCalendar() {
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      const daysOfWeek = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+      daysOfWeek.forEach(d => {
+        const header = document.createElement('div');
+        header.className = 'cal-day-name';
+        header.textContent = d;
+        grid.appendChild(header);
+      });
+
+      // Diciembre 2026 empieza un Martes (1 espacio vacío el Lunes)
+      const emptyCell = document.createElement('div');
+      emptyCell.className = 'cal-cell empty';
+      grid.appendChild(emptyCell);
+
+      for (let day = 1; day <= 31; day++) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell';
+        const event = calendarEvents[day];
+
+        let symbolHTML = '';
+        if (event) {
+          if (event.type === 'dot') symbolHTML = `<span class="symbol-dot" title="${event.label}"></span>`;
+          if (event.type === 'square') symbolHTML = `<span class="symbol-square" title="${event.label}"></span>`;
+          if (event.type === 'cross') symbolHTML = `<span class="symbol-cross" title="${event.label}">✕</span>`;
+        }
+
+        cell.innerHTML = `
+          <span class="cal-num">${day}</span>
+          <div>${symbolHTML}</div>
+        `;
+
+        cell.onclick = () => {
+          if (event) {
+            alert(`📅 Día ${day} de Diciembre 2026:\n\nEstado: ${event.label}\nRecordatorio: Alarma programada 2 horas antes de la cita.`);
+          } else {
+            alert(`📅 Día ${day} de Diciembre 2026:\n\nNo tiene servicios médicos registrados este día.`);
+          }
+        };
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function triggerAlarmTest() {
+      alert(`🔔 RECORDATORIO DE CONSULTA SALUD:\n\nTiene una cita confirmada (Punto Verde) el 12/12/26:\n• Especialidad: Odontología\n• Doctor: Dr. Pepe\n• Sede: Los Olivos\n\nPor favor asista 10 minutos antes.`);
+    }
+
+    // Inicialización al cargar la página
+    renderServicesTable();
+    renderNotifications();
+    renderCalendar();
+  </script>
+</body>
+</html>
